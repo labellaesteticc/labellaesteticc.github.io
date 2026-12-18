@@ -13,11 +13,19 @@ const mainPhoto =
     ? portrait
     : stock.hero;
 const whatsappUrl = buildGeneralWhatsAppUrl();
-const checks = ["Pós-operatório em destaque", "Clínica e domicílio", "Agendamento online"];
+const checks = [
+  { label: "Pós-operatório em destaque", icon: "heart" },
+  { label: "Duração e valor informados", icon: "clock" },
+];
+const benefits = [
+  { title: "Acolhimento", icon: "heart" },
+  { title: "Clínica e domicílio", icon: "home" },
+  { title: "Agendamento online", icon: "calendar" },
+];
 const mosaic = [
   { photo: mainPhoto.src === stock.hero.src ? stock.body : mainPhoto, className: "mosaic-main", eager: true },
+  { photo: stock.facial, className: "", eager: true },
   { photo: stock.clinic, className: "", eager: true },
-  { photo: stock.wellness, className: "", eager: true },
 ];
 ---
 
@@ -28,20 +36,36 @@ const mosaic = [
         <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z" /></svg>
         {business.location.shortDisplay}
       </p>
-      <p class="hero-brand">{business.name}</p>
-      <h1 id="titulo-principal">Cuidado estético e pós-operatório com acolhimento</h1>
+      <p class="hero-brand">
+        La Bella Estética Avançada & <span class="nowrap">Pós-Operatório</span>
+      </p>
+      <h1 id="titulo-principal">Cuidado estético e <span class="nowrap">pós-operatório</span> com acolhimento</h1>
       <ul class="checks">
-        {checks.map((item) => <li>{item}</li>)}
+        {
+          checks.map((item) => (
+            <li>
+              <span class="check-icon" aria-hidden="true">
+                {item.icon === "heart" && (
+                  <svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 20s-7-4.4-7-9.2A3.9 3.9 0 0 1 12 7.6 3.9 3.9 0 0 1 19 10.8C19 15.6 12 20 12 20z" /></svg>
+                )}
+                {item.icon === "clock" && (
+                  <svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 11H7v-2h4V6h2v7z" /></svg>
+                )}
+              </span>
+              {item.label}
+            </li>
+          ))
+        }
       </ul>
       <div class="hero-cta">
         <div class="actions">
           <BookingButton href={business.bookingUrl} label={ui.book} className="button-light" />
           <WhatsAppButton href={whatsappUrl} label={ui.whatsapp} variant="secondary" />
+          <a class="hero-more" href={`#${sectionIds.services}`}>
+            Ver serviços
+            <span aria-hidden="true">↓</span>
+          </a>
         </div>
-        <a class="hero-more" href={`#${sectionIds.services}`}>
-          Ver serviços
-          <span aria-hidden="true">↓</span>
-        </a>
       </div>
     </div>
 
@@ -61,6 +85,26 @@ const mosaic = [
           </figure>
         ))
       }
+      <ul class="benefit-strip">
+        {
+          benefits.map((item) => (
+            <li>
+              <span class="benefit-icon" aria-hidden="true">
+                {item.icon === "heart" && (
+                  <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 20s-7-4.4-7-9.2A3.9 3.9 0 0 1 12 7.6 3.9 3.9 0 0 1 19 10.8C19 15.6 12 20 12 20z" /></svg>
+                )}
+                {item.icon === "home" && (
+                  <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 3.2 3 11h2v9h6v-5h2v5h6v-9h2L12 3.2z" /></svg>
+                )}
+                {item.icon === "calendar" && (
+                  <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2zm11 8H6v8h12v-8z" /></svg>
+                )}
+              </span>
+              <span>{item.title}</span>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </div>
 </section>

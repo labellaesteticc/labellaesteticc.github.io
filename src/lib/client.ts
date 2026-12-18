@@ -124,31 +124,13 @@ export function bindRails(): void {
     const dots = [...rail.querySelectorAll("[data-rail-dot]")];
     if (cards.length === 0) return;
 
-    const gap = () => {
-      const styles = getComputedStyle(track);
-      const value = Number.parseFloat(styles.columnGap || styles.gap || "0");
-      return Number.isFinite(value) ? value : 0;
-    };
-
-    const visibleCount = () => {
-      const card = cards[0];
-      if (!card) return 1;
-      const cardWidth = card.getBoundingClientRect().width;
-      const space = gap();
-      if (cardWidth <= 0) return 1;
-      const raw = (track.clientWidth + space) / (cardWidth + space);
-      return Math.max(1, Math.min(cards.length, Math.round(raw)));
-    };
-
-    const maxIndex = () => Math.max(0, cards.length - visibleCount());
+    const maxIndex = () => Math.max(0, cards.length - 1);
 
     const nearestIndex = () => {
       const left = track.scrollLeft;
-      const limit = maxIndex();
       let best = 0;
       let bestDistance = Number.POSITIVE_INFINITY;
       cards.forEach((card, index) => {
-        if (index > limit) return;
         const distance = Math.abs(card.offsetLeft - left);
         if (distance < bestDistance) {
           best = index;
@@ -160,15 +142,13 @@ export function bindRails(): void {
 
     const update = () => {
       const index = nearestIndex();
-      const limit = maxIndex();
-      const atEnd = index >= limit;
-      rail.classList.toggle("is-end", atEnd);
-      rail.classList.toggle("is-static", limit === 0);
+      const overflows = track.scrollWidth > track.clientWidth + 2;
+      rail.classList.toggle("is-end", index >= maxIndex());
+      rail.classList.toggle("is-static", !overflows);
       dots.forEach((dot, dotIndex) => {
         if (!(dot instanceof HTMLElement)) return;
-        const reachable = dotIndex <= limit;
-        dot.hidden = !reachable;
-        const active = reachable && dotIndex === index;
+        dot.hidden = false;
+        const active = dotIndex === index;
         dot.classList.toggle("is-active", active);
         if (active) dot.setAttribute("aria-current", "true");
         else dot.removeAttribute("aria-current");

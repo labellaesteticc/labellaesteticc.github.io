@@ -6,7 +6,7 @@ import type { Service, ServiceCategory } from "../data/types";
 interface Props {
   category: ServiceCategory;
   services: Service[];
-  frames: readonly StockFrame[];
+  frames: readonly (StockFrame | null)[];
   labelledBy: string;
 }
 
@@ -31,7 +31,7 @@ const fallback = frames[0];
   <ul class="rail-track" data-rail-track tabindex={scrollable ? 0 : undefined} aria-labelledby={labelledBy}>
     {
       services.map((service, index) => {
-        const frame = frames[index] ?? frames[index % frames.length] ?? fallback;
+        const frame = index < frames.length ? frames[index] : (frames[index % frames.length] ?? fallback);
         return (
           <ServiceCard
             service={service}
@@ -39,6 +39,7 @@ const fallback = frames[0];
             variant="feature"
             image={frame?.image}
             objectPosition={frame?.objectPosition}
+            zoom={frame?.zoom}
             headingLevel={4}
           />
         );

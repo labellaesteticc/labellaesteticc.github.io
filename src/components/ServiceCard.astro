@@ -12,10 +12,17 @@ interface Props {
   variant?: "feature" | "row";
   image?: StockPhoto;
   objectPosition?: string;
+  zoom?: number;
   headingLevel?: 3 | 4;
 }
 
-const { service, category, variant = "row", image, objectPosition, headingLevel = 3 } = Astro.props;
+const { service, category, variant = "row", image, objectPosition, zoom, headingLevel = 3 } = Astro.props;
+const imageStyle = [
+  objectPosition ? `object-position: ${objectPosition}` : "",
+  zoom ? `transform: scale(${zoom}); transform-origin: ${objectPosition ?? "center"}` : "",
+]
+  .filter(Boolean)
+  .join("; ");
 const price = service.priceCents == null ? ui.priceOnRequest : formatPriceBRL(service.priceCents);
 const whatsappUrl = buildServiceWhatsAppUrl(service.name);
 ---
@@ -23,17 +30,22 @@ const whatsappUrl = buildServiceWhatsAppUrl(service.name);
 <li class:list={[variant === "feature" ? "feature rail-card" : "service-row"]} id={service.id}>
   {
     variant === "feature" && image && (
-      <img
-        src={image.src}
-        alt={image.alt}
-        width={image.width}
-        height={image.height}
-        loading="lazy"
-        decoding="async"
-        draggable="false"
-        style={objectPosition ? `object-position: ${objectPosition}` : undefined}
-      />
+      <div class="card-photo">
+        <img
+          src={image.src}
+          alt={image.alt}
+          width={image.width}
+          height={image.height}
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+          style={imageStyle || undefined}
+        />
+      </div>
     )
+  }
+  {
+    variant === "feature" && !image && <div class="card-media" aria-hidden="true"></div>
   }
   <div class="offer-body">
     {variant === "feature" && <p class="product-category">{category.navLabel ?? category.title}</p>}

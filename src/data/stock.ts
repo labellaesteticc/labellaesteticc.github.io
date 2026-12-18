@@ -57,23 +57,29 @@ export const stock = {
 export interface StockFrame {
   image: StockPhoto;
   objectPosition: string;
+  zoom?: number;
 }
 
-export const categoryFrames: Record<string, readonly StockFrame[]> = {
+/**
+ * Cada arquivo entra no máximo duas vezes na página.
+ * Há 5 fotos e 14 encaixes (mosaico, cards e Sobre); os cards sem `image`
+ * não repetem uma terceira cópia.
+ */
+export const categoryFrames: Record<string, readonly (StockFrame | null)[]> = {
   "pos-operatorio": [
-    { image: stock.body, objectPosition: "center 18%" },
-    { image: stock.clinic, objectPosition: "center 42%" },
-    { image: stock.body, objectPosition: "center 78%" },
-    { image: stock.wellness, objectPosition: "center 36%" },
+    { image: stock.body, objectPosition: "center 72%" },
+    { image: stock.hero, objectPosition: "center 28%" },
+    null,
+    null,
   ],
   facial: [
-    { image: stock.facial, objectPosition: "center 12%" },
-    { image: stock.hero, objectPosition: "center 28%" },
-    { image: stock.facial, objectPosition: "center 74%" },
-    { image: stock.wellness, objectPosition: "center 62%" },
+    { image: stock.facial, objectPosition: "center 22%" },
+    { image: stock.hero, objectPosition: "center 68%" },
+    null,
+    null,
   ],
   depilacao: [
-    { image: stock.wellness, objectPosition: "center 30%" },
-    { image: stock.clinic, objectPosition: "center 58%" },
+    { image: stock.wellness, objectPosition: "92% 42%", zoom: 2.6 },
+    { image: stock.wellness, objectPosition: "70% 28%", zoom: 2.6 },
   ],
 };
