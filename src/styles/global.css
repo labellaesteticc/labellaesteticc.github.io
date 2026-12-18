@@ -34,11 +34,15 @@
 }
 
 html {
+  max-width: 100%;
+  overflow-x: clip;
   scroll-behavior: smooth;
 }
 
 body {
+  max-width: 100%;
   margin: 0;
+  overflow-x: clip;
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.55;
@@ -134,6 +138,21 @@ a {
 
 .skip-link:focus {
   top: 1rem;
+}
+
+.wrap,
+.hero,
+.benefits,
+.services-lead,
+.section,
+.care,
+.catalog,
+.home-band,
+.cta-band,
+.site-header,
+.site-footer {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .wrap {
@@ -302,7 +321,7 @@ a {
   top: calc(100% + 0.35rem);
   right: 1.25rem;
   z-index: 50;
-  width: min(16rem, calc(100vw - 2.5rem));
+  width: min(16rem, calc(100% - 2.5rem));
   padding: 0.35rem 0;
   border-radius: 1rem;
   background: white;
@@ -571,6 +590,10 @@ a.header-cta {
 }
 
 .chip-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
   background: white;
 }
 
@@ -1013,8 +1036,9 @@ body:has(.mobile-nav[open]) .float-wa {
     bottom: 0;
     left: 0;
     z-index: 35;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    display: flex;
+    box-sizing: border-box;
+    max-width: 100%;
     gap: 0.4rem;
     padding: 0.28rem 0.65rem calc(0.28rem + env(safe-area-inset-bottom));
     background: rgba(255, 255, 255, 0.96);
@@ -1023,6 +1047,7 @@ body:has(.mobile-nav[open]) .float-wa {
 
   .mobile-dock a {
     display: inline-flex;
+    flex: 1 1 0;
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
@@ -1248,10 +1273,13 @@ body:has(.mobile-nav[open]) .float-wa {
 }
 
 .rail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   position: relative;
   min-width: 0;
   max-width: 100%;
   margin-top: 1rem;
+  overflow: hidden;
 }
 
 .rail.is-scroll::after {
@@ -1298,6 +1326,7 @@ body:has(.mobile-nav[open]) .float-wa {
   margin: 0;
   padding: 0 0 0.35rem;
   overflow-x: auto;
+  overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 0;
   overscroll-behavior-x: contain;
@@ -1318,7 +1347,8 @@ body:has(.mobile-nav[open]) .float-wa {
 @media (max-width: 1023px) {
   .rail.is-scroll .rail-track::after {
     content: "";
-    flex: 0 0 16%;
+    flex: 0 0 2.75rem;
+    width: 2.75rem;
   }
 }
 
@@ -1334,11 +1364,13 @@ body:has(.mobile-nav[open]) .float-wa {
 
 .rail-card {
   display: flex;
-  flex: 0 0 84%;
+  flex: 0 0 auto;
   flex-direction: column;
-  width: 84%;
+  width: calc(100% - 2.75rem);
+  max-width: calc(100% - 2.75rem);
   min-width: 0;
   margin: 0;
+  overflow: hidden;
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
@@ -1356,6 +1388,8 @@ body:has(.mobile-nav[open]) .float-wa {
 
 .rail .feature img {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   height: 148px;
   min-height: 148px;
   max-height: 148px;
@@ -1367,6 +1401,8 @@ body:has(.mobile-nav[open]) .float-wa {
   flex: 1;
   flex-direction: column;
   gap: 0.4rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .rail .product-actions {
@@ -1412,13 +1448,14 @@ body:has(.mobile-nav[open]) .float-wa {
 .rail.is-grid .rail-track {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  overflow: visible;
+  overflow: hidden;
   scroll-snap-type: none;
   cursor: auto;
 }
 
 .rail.is-grid .rail-card {
   width: auto;
+  max-width: none;
   flex: none;
   scroll-snap-align: none;
 }
@@ -1445,9 +1482,10 @@ body:has(.mobile-nav[open]) .float-wa {
     margin-bottom: 0.45rem;
   }
 
-  .rail-card {
-    flex-basis: calc((100% - 1.5rem) / 3);
+  .rail.is-scroll .rail-card {
+    flex: 0 0 auto;
     width: calc((100% - 1.5rem) / 3);
+    max-width: none;
   }
 }
 
