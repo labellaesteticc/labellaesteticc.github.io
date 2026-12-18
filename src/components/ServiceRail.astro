@@ -1,44 +1,64 @@
 ---
 import ServiceCard from "./ServiceCard.astro";
-import type { StockPhoto } from "../data/stock";
+import type { StockFrame } from "../data/stock";
 import type { Service, ServiceCategory } from "../data/types";
 
 interface Props {
   category: ServiceCategory;
   services: Service[];
-  image: StockPhoto;
+  frames: readonly StockFrame[];
   labelledBy: string;
 }
 
-const { category, services, image, labelledBy } = Astro.props;
+const { category, services, frames, labelledBy } = Astro.props;
+const scrollable = services.length > 2;
+const fallback = frames[0];
 ---
 
-<div class="rail" data-rail>
-  <div class="rail-bar">
-    <button type="button" class="rail-nav" data-rail-prev aria-label={`Serviços anteriores de ${category.title}`}>
-      <span aria-hidden="true">‹</span>
-    </button>
-    <button type="button" class="rail-nav" data-rail-next aria-label={`Próximos serviços de ${category.title}`}>
-      <span aria-hidden="true">›</span>
-    </button>
-  </div>
-  <ul class="rail-track" data-rail-track tabindex="0" aria-labelledby={labelledBy}>
+<div class:list={["rail", scrollable ? "is-scroll" : "is-grid"]} data-rail={scrollable ? true : undefined}>
+  {
+    scrollable && (
+      <div class="rail-bar">
+        <button type="button" class="rail-nav" data-rail-prev aria-label={`Serviços anteriores de ${category.title}`}>
+          <span aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="rail-nav" data-rail-next aria-label={`Próximos serviços de ${category.title}`}>
+          <span aria-hidden="true">›</span>
+        </button>
+      </div>
+    )
+  }
+  <ul class="rail-track" data-rail-track tabindex={scrollable ? 0 : undefined} aria-labelledby={labelledBy}>
     {
-      services.map((service) => (
-        <ServiceCard service={service} category={category} variant="feature" image={image} headingLevel={4} />
-      ))
+      services.map((service, index) => {
+        const frame = frames[index] ?? frames[index % frames.length] ?? fallback;
+        return (
+          <ServiceCard
+            service={service}
+            category={category}
+            variant="feature"
+            image={frame?.image}
+            objectPosition={frame?.objectPosition}
+            headingLevel={4}
+          />
+        );
+      })
     }
   </ul>
-  <div class="rail-dots">
-    {
-      services.map((service, index) => (
-        <button
-          type="button"
-          class="rail-dot"
-          data-rail-dot={index}
-          aria-label={`Mostrar ${service.name}`}
-        />
-      ))
-    }
-  </div>
+  {
+    scrollable && (
+      <div class="rail-dots">
+        {
+          services.map((service, index) => (
+            <button
+              type="button"
+              class="rail-dot"
+              data-rail-dot={index}
+              aria-label={`Mostrar ${service.name}`}
+            />
+          ))
+        }
+      </div>
+    )
+  }
 </div>

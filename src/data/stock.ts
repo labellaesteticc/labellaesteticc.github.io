@@ -52,3 +52,28 @@ export const stock = {
     temporary: true,
   },
 } as const satisfies Record<string, StockPhoto>;
+
+/** Recorte provisório por card. Só usa o pacote já existente em /images/stock/. */
+export interface StockFrame {
+  image: StockPhoto;
+  objectPosition: string;
+}
+
+export const categoryFrames: Record<string, readonly StockFrame[]> = {
+  "pos-operatorio": [
+    { image: stock.body, objectPosition: "center 18%" },
+    { image: stock.clinic, objectPosition: "center 42%" },
+    { image: stock.body, objectPosition: "center 78%" },
+    { image: stock.wellness, objectPosition: "center 36%" },
+  ],
+  facial: [
+    { image: stock.facial, objectPosition: "center 12%" },
+    { image: stock.hero, objectPosition: "center 28%" },
+    { image: stock.facial, objectPosition: "center 74%" },
+    { image: stock.wellness, objectPosition: "center 62%" },
+  ],
+  depilacao: [
+    { image: stock.wellness, objectPosition: "center 30%" },
+    { image: stock.clinic, objectPosition: "center 58%" },
+  ],
+};

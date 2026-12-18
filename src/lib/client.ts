@@ -98,27 +98,77 @@ export function bindFloatingWhatsApp(): void {
   window.addEventListener("resize", watchCorner);
 }
 
+export function bindHeaderOffset(): void {
+  const header = document.querySelector(".site-header");
+  if (!(header instanceof HTMLElement)) return;
+
+  const apply = () => {
+    const height = Math.ceil(header.getBoundingClientRect().height);
+    document.documentElement.style.setProperty("--header-offset", `${height + 16}px`);
+  };
+
+  apply();
+  new ResizeObserver(apply).observe(header);
+}
+
 export function bindRails(): void {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   document.querySelectorAll("[data-rail]").forEach((rail) => {
+    if (!(rail instanceof HTMLElement)) return;
     const track = rail.querySelector("[data-rail-track]");
     if (!(track instanceof HTMLElement)) return;
-    const cards = [...track.querySelectorAll(":scope > li")];
+    const cards = [...track.querySelectorAll(":scope > li")].filter(
+      (card): card is HTMLElement => card instanceof HTMLElement,
+    );
     const dots = [...rail.querySelectorAll("[data-rail-dot]")];
+    if (cards.length === 0) return;
 
-    const step = () => {
-      const card = cards[0];
-      if (!(card instanceof HTMLElement)) return 280;
+    const gap = () => {
       const styles = getComputedStyle(track);
-      const gap = Number.parseFloat(styles.columnGap || styles.gap || "0");
-      return card.getBoundingClientRect().width + (Number.isFinite(gap) ? gap : 0);
+      const value = Number.parseFloat(styles.columnGap || styles.gap || "0");
+      return Number.isFinite(value) ? value : 0;
+    };
+
+    const visibleCount = () => {
+      const card = cards[0];
+      if (!card) return 1;
+      const cardWidth = card.getBoundingClientRect().width;
+      const space = gap();
+      if (cardWidth <= 0) return 1;
+      const raw = (track.clientWidth + space) / (cardWidth + space);
+      return Math.max(1, Math.min(cards.length, Math.round(raw)));
+    };
+
+    const maxIndex = () => Math.max(0, cards.length - visibleCount());
+
+    const nearestIndex = () => {
+      const left = track.scrollLeft;
+      const limit = maxIndex();
+      let best = 0;
+      let bestDistance = Number.POSITIVE_INFINITY;
+      cards.forEach((card, index) => {
+        if (index > limit) return;
+        const distance = Math.abs(card.offsetLeft - left);
+        if (distance < bestDistance) {
+          best = index;
+          bestDistance = distance;
+        }
+      });
+      return best;
     };
 
     const update = () => {
-      const width = Math.max(step(), 1);
-      const index = Math.min(cards.length - 1, Math.max(0, Math.round(track.scrollLeft / width)));
+      const index = nearestIndex();
+      const limit = maxIndex();
+      const atEnd = index >= limit;
+      rail.classList.toggle("is-end", atEnd);
+      rail.classList.toggle("is-static", limit === 0);
       dots.forEach((dot, dotIndex) => {
-        const active = dotIndex === index;
+        if (!(dot instanceof HTMLElement)) return;
+        const reachable = dotIndex <= limit;
+        dot.hidden = !reachable;
+        const active = reachable && dotIndex === index;
         dot.classList.toggle("is-active", active);
         if (active) dot.setAttribute("aria-current", "true");
         else dot.removeAttribute("aria-current");
@@ -126,21 +176,76 @@ export function bindRails(): void {
     };
 
     const scrollToIndex = (index: number) => {
-      const card = cards[index];
-      if (!(card instanceof HTMLElement)) return;
+      const next = Math.max(0, Math.min(maxIndex(), index));
+      const card = cards[next];
+      if (!card) return;
       track.scrollTo({ left: card.offsetLeft, behavior: motion ? "auto" : "smooth" });
     };
 
     rail.querySelector("[data-rail-prev]")?.addEventListener("click", () => {
-      track.scrollBy({ left: -step(), behavior: motion ? "auto" : "smooth" });
+      scrollToIndex(nearestIndex() - 1);
     });
     rail.querySelector("[data-rail-next]")?.addEventListener("click", () => {
-      track.scrollBy({ left: step(), behavior: motion ? "auto" : "smooth" });
+      scrollToIndex(nearestIndex() + 1);
     });
     dots.forEach((dot, index) => {
       dot.addEventListener("click", () => scrollToIndex(index));
     });
     track.addEventListener("scroll", update, { passive: true });
+    track.addEventListener("scrollend", update);
+    window.addEventListener("resize", update);
+
+    {
+      let pointerId: number | null = null;
+      let startX = 0;
+      let startLeft = 0;
+      let dragged = false;
+      let suppressClick = false;
+
+      track.addEventListener("pointerdown", (event) => {
+        if (event.pointerType !== "mouse" || event.button !== 0) return;
+        pointerId = event.pointerId;
+        startX = event.clientX;
+        startLeft = track.scrollLeft;
+        dragged = false;
+        track.classList.add("is-dragging");
+        if (event.target instanceof Element && !event.target.closest("a, button")) {
+          event.preventDefault();
+        }
+        track.setPointerCapture(event.pointerId);
+      });
+
+      track.addEventListener("pointermove", (event) => {
+        if (pointerId !== event.pointerId) return;
+        const delta = event.clientX - startX;
+        if (Math.abs(delta) > 4) dragged = true;
+        track.scrollLeft = startLeft - delta;
+      });
+
+      const finish = (event: PointerEvent) => {
+        if (pointerId !== event.pointerId) return;
+        pointerId = null;
+        track.classList.remove("is-dragging");
+        if (dragged) {
+          suppressClick = true;
+          scrollToIndex(nearestIndex());
+        }
+      };
+
+      track.addEventListener("pointerup", finish);
+      track.addEventListener("pointercancel", finish);
+      track.addEventListener(
+        "click",
+        (event) => {
+          if (!suppressClick) return;
+          event.preventDefault();
+          event.stopPropagation();
+          suppressClick = false;
+        },
+        true,
+      );
+    }
+
     update();
   });
 }
@@ -150,6 +255,7 @@ export function initSite(): void {
   document.documentElement.dataset.siteBound = "true";
   bindAnalytics();
   bindMobileNav();
+  bindHeaderOffset();
   bindRails();
   bindFloatingWhatsApp();
 }

@@ -9,7 +9,7 @@ import Testimonials from "../components/Testimonials.astro";
 import WhatsAppButton from "../components/WhatsAppButton.astro";
 import { business } from "../data/business";
 import { sectionIds } from "../data/sections";
-import { stock, type StockPhoto } from "../data/stock";
+import { categoryFrames, stock } from "../data/stock";
 import {
   catalogCopy,
   categories,
@@ -26,11 +26,6 @@ const showMap = business.location.mapEmbedUrl?.startsWith("https://") ?? false;
 const [lead, ...aboutRest] = business.profile.paragraphs;
 const aboutImage = business.profile.portrait ?? stock.wellness;
 
-const categoryImages: Record<string, StockPhoto> = {
-  "pos-operatorio": stock.body,
-  facial: stock.facial,
-  depilacao: stock.clinic,
-};
 
 const chips = [
   ...categories.map((category) => ({
@@ -86,7 +81,7 @@ const benefits = [
     </ul>
   </section>
 
-  <div class="services-lead">
+  <div class="services-lead" id={sectionIds.services}>
     <div class="wrap">
       <p class="eyebrow">Atendimentos</p>
       <h2 id="servicos-titulo">{catalogCopy.title}</h2>
@@ -120,7 +115,7 @@ const benefits = [
     </div>
   </nav>
 
-  <div id={sectionIds.services}>
+  <div>
     {
       postOp && (
         <section class="section care" id={postOp.id} aria-labelledby={`${postOp.id}-titulo`}>
@@ -135,7 +130,7 @@ const benefits = [
             <ServiceRail
               category={postOp}
               services={getServicesByCategory(postOp.id)}
-              image={categoryImages[postOp.id]}
+              frames={categoryFrames[postOp.id] ?? []}
               labelledBy={`${postOp.id}-titulo`}
             />
           </div>
@@ -155,7 +150,7 @@ const benefits = [
                   <ServiceRail
                     category={category}
                     services={getServicesByCategory(category.id)}
-                    image={categoryImages[category.id]}
+                    frames={categoryFrames[category.id] ?? []}
                     labelledBy={`${category.id}-titulo`}
                   />
                 </div>
