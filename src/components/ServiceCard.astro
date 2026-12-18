@@ -1,0 +1,77 @@
+---
+import type { Service, ServiceCategory } from "../data/types";
+import type { StockPhoto } from "../data/stock";
+import { ui } from "../data/ui";
+import { business } from "../data/business";
+import { formatPriceBRL } from "../lib/format";
+import { buildServiceWhatsAppUrl } from "../lib/whatsapp";
+
+interface Props {
+  service: Service;
+  category: ServiceCategory;
+  variant?: "feature" | "row";
+  image?: StockPhoto;
+  headingLevel?: 3 | 4;
+}
+
+const { service, category, variant = "row", image, headingLevel = 3 } = Astro.props;
+const price = service.priceCents == null ? ui.priceOnRequest : formatPriceBRL(service.priceCents);
+const whatsappUrl = buildServiceWhatsAppUrl(service.name);
+---
+
+<li class:list={[variant === "feature" ? "feature rail-card" : "service-row"]} id={service.id}>
+  {
+    variant === "feature" && image && (
+      <img
+        src={image.src}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        loading="lazy"
+        decoding="async"
+      />
+    )
+  }
+  <div class="offer-body">
+    {variant === "feature" && <p class="product-category">{category.navLabel ?? category.title}</p>}
+    {
+      headingLevel === 4 ? (
+        <h4>{service.name}</h4>
+      ) : (
+        <h3>{service.name}</h3>
+      )
+    }
+    <p class="product-meta">
+      <span>
+        <span class="sr-only">{ui.duration}: </span>{service.duration}
+      </span>
+      <span class="product-price">
+        <span class="sr-only">{ui.price}: </span>{price}
+      </span>
+    </p>
+    <div class="product-actions">
+      <a
+        class="button button-primary"
+        href={business.bookingUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-analytics="click_booking"
+        data-service={service.name}
+        aria-label={`${ui.book}: ${service.name}`}
+      >
+        {ui.book}
+      </a>
+      <a
+        class="text-action"
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-analytics="click_whatsapp_service"
+        data-service={service.name}
+        aria-label={`${ui.whatsappService} sobre ${service.name}`}
+      >
+        {ui.whatsappService}
+      </a>
+    </div>
+  </div>
+</li>

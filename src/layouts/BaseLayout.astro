@@ -1,0 +1,99 @@
+---
+import "../styles/global.css";
+import { business } from "../data/business";
+import { readAdsSendTo, readMeasurementId } from "../lib/analytics";
+import { buildJsonLd, serializeJsonLd } from "../lib/schema";
+import Footer from "../components/Footer.astro";
+import FloatingWhatsApp from "../components/FloatingWhatsApp.astro";
+import Header from "../components/Header.astro";
+import MobileDock from "../components/MobileDock.astro";
+import SeoHead from "../components/SeoHead.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  includeJsonLd?: boolean;
+}
+
+const {
+  title = business.seo.title,
+  description = business.seo.description,
+  noindex = false,
+  includeJsonLd = false,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, `${business.siteUrl}/`).href;
+const gaId = readMeasurementId(import.meta.env.PUBLIC_GA_MEASUREMENT_ID);
+const adsSendTo = readAdsSendTo(
+  import.meta.env.PUBLIC_GOOGLE_ADS_CONVERSION_ID,
+  import.meta.env.PUBLIC_GOOGLE_ADS_CONVERSION_LABEL,
+);
+const trackingId = gaId ?? (adsSendTo ? adsSendTo.split("/")[0] : null);
+const jsonLd = includeJsonLd ? serializeJsonLd(buildJsonLd()) : null;
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang={business.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href={`${base}favicon-la-bella.webp`} type="image/webp" />
+    <SeoHead
+      title={title}
+      description={description}
+      canonical={canonical}
+      siteName={business.name}
+      locale={business.ogLocale}
+      regionCode={business.location.regionCode}
+      placeName={business.location.placeName}
+      noindex={noindex}
+      image={business.seo.image}
+      jsonLd={jsonLd}
+      themeColor="#fbfaf9"
+    />
+    {
+      trackingId && (
+        <>
+          <script
+            is:inline
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${trackingId}`}
+          ></script>
+          <script
+            is:inline
+            define:vars={{
+              trackingId,
+              gaId: gaId ?? "",
+              adsSendTo: adsSendTo ?? "",
+            }}
+          >
+            window.__LB_TRACKING_ID__ = trackingId;
+            if (adsSendTo) window.__LB_ADS_SEND_TO__ = adsSendTo;
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function gtag() {
+              window.dataLayer.push(arguments);
+            };
+            window.gtag("js", new Date());
+            if (gaId) window.gtag("config", gaId);
+            if (adsSendTo) window.gtag("config", adsSendTo.split("/")[0]);
+          </script>
+        </>
+      )
+    }
+  </head>
+  <body>
+    <Header />
+    <main id="conteudo">
+      <slot />
+    </main>
+    <Footer />
+    <FloatingWhatsApp />
+    <MobileDock />
+    <script>
+      import { initSite } from "../lib/client";
+      initSite();
+    </script>
+  </body>
+</html>

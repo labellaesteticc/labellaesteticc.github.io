@@ -1,0 +1,58 @@
+---
+import { faq } from "../data/faq";
+import { business } from "../data/business";
+import { buildWhatsAppUrl } from "../lib/whatsapp";
+import type { FaqItem } from "../data/types";
+
+function resolveAction(item: FaqItem): { href: string; label: string; analytics: string } | null {
+  if (!item.action) return null;
+  if (item.action.type === "booking") {
+    return { href: business.bookingUrl, label: item.action.label, analytics: "click_booking" };
+  }
+  if (item.action.type === "homeCare" && business.homeCare.enabled) {
+    return {
+      href: buildWhatsAppUrl(business.phoneE164, business.homeCare.message),
+      label: item.action.label,
+      analytics: "click_whatsapp",
+    };
+  }
+  if (item.action.type === "whatsapp") {
+    return {
+      href: buildWhatsAppUrl(business.phoneE164, item.action.message ?? business.messages.general),
+      label: item.action.label,
+      analytics: "click_whatsapp",
+    };
+  }
+  return null;
+}
+
+const items = faq.map((item) => ({
+  item,
+  action: resolveAction(item),
+}));
+---
+
+<div class="faq-list">
+  {
+    items.map(({ item, action }) => (
+      <details class="faq-item" id={item.id}>
+        <summary>
+          <h3>{item.question}</h3>
+        </summary>
+        <div class="faq-answer">
+          <p>{item.answer}</p>
+          {action && (
+            <a
+              href={action.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-analytics={action.analytics}
+            >
+              {action.label}
+            </a>
+          )}
+        </div>
+      </details>
+    ))
+  }
+</div>

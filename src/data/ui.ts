@@ -1,0 +1,23 @@
+/** Rótulos de interface reutilizáveis. Textos do cliente ficam em business, services e faq. */
+export const ui = {
+  skipToContent: "Ir para o conteúdo",
+  menu: "Menu",
+  menuClose: "Fechar",
+  book: "Agendar online",
+  bookShort: "Agendar",
+  whatsapp: "Falar no WhatsApp",
+  whatsappService: "Tirar dúvida no WhatsApp",
+  duration: "Duração",
+  price: "Valor",
+  priceOnRequest: "A consultar",
+  featuredEyebrow: "Em destaque",
+  aboutTitle: "Sobre",
+  locationTitle: "Onde estamos",
+  whatsappShort: "WhatsApp",
+  hoursTitle: "Horários",
+  faqTitle: "Dúvidas frequentes",
+  instagram: "Instagram",
+  backToTop: "Voltar ao topo",
+  navLabel: "Seções",
+  contactNavLabel: "Contato",
+} as const;

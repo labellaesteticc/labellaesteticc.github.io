@@ -1,0 +1,32 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# environment variables
+.env
+.env.*
+!.env.example
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/
+
+# originais locais não usados pelo HTML publicado
+public/images/01-ambiente-clinica.webp
+public/images/02-drenagem-pos-operatorio.webp
+public/images/03-facial.webp
+public/images/04-recepcao.webp
+src/Nova pasta/

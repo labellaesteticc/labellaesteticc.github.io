@@ -1,0 +1,34 @@
+---
+import WhatsAppIcon from "./icons/WhatsAppIcon.astro";
+
+interface Props {
+  href: string;
+  label: string;
+  variant?: "primary" | "secondary" | "link";
+  analytics?: "click_whatsapp" | "click_whatsapp_service";
+  service?: string;
+  className?: string;
+}
+
+const {
+  href,
+  label,
+  variant = "secondary",
+  analytics = "click_whatsapp",
+  service,
+  className,
+} = Astro.props;
+---
+
+<a
+  class:list={[variant === "link" ? "card-link" : ["button", `button-${variant}`], className]}
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-analytics={analytics}
+  data-service={service}
+  aria-label={service ? `${label} sobre ${service}` : undefined}
+>
+  <WhatsAppIcon size={variant === "link" ? 16 : 20} />
+  <span>{label}</span>
+</a>

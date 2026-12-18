@@ -1,0 +1,23 @@
+---
+interface Props {
+  href: string;
+  label?: string;
+  variant?: "primary" | "secondary";
+  service?: string;
+  className?: string;
+}
+
+const { href, label = "Agendar online", variant = "primary", service, className } = Astro.props;
+---
+
+<a
+  class:list={["button", `button-${variant}`, className]}
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-analytics="click_booking"
+  data-service={service}
+  aria-label={service ? `${label}: ${service}` : undefined}
+>
+  {label}
+</a>

@@ -1,0 +1,26 @@
+---
+import SectionTitle from "./SectionTitle.astro";
+import { gallery } from "../data/gallery";
+import { sectionIds } from "../data/sections";
+
+const photos = gallery.filter(
+  (photo) => photo.src.startsWith("/images/gallery/") && photo.alt.trim().length > 0,
+);
+---
+
+{
+  photos.length > 0 && (
+    <section class="section gallery" id={sectionIds.gallery} aria-labelledby="galeria-titulo">
+      <div class="wrap">
+        <SectionTitle id="galeria-titulo" title="A experiência La Bella" />
+        <div class="gallery-grid" data-count={photos.length}>
+          {photos.map((photo) => (
+            <figure>
+              <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

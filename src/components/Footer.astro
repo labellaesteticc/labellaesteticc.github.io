@@ -1,0 +1,61 @@
+---
+import { business } from "../data/business";
+import { ui } from "../data/ui";
+import { buildGeneralWhatsAppUrl } from "../lib/whatsapp";
+
+const year = new Date().getFullYear();
+const whatsappUrl = buildGeneralWhatsAppUrl();
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-bar">
+    {
+      business.hero.image && (
+        <img
+          class="footer-logo"
+          src={business.hero.image.src}
+          alt=""
+          width={business.hero.image.width}
+          height={business.hero.image.height}
+        />
+      )
+    }
+    <div class="footer-identity">
+      <p class="footer-name">{business.shortName}</p>
+      <p class="footer-descriptor">{business.descriptor}</p>
+      <p class="footer-place">{business.location.shortDisplay}</p>
+    </div>
+    <nav aria-label={ui.contactNavLabel}>
+      <ul class="footer-links">
+        <li>
+          <a
+            href={business.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-analytics="click_instagram"
+            aria-label={`${ui.instagram} ${business.instagramHandle}`}
+          >
+            {ui.instagram}
+          </a>
+        </li>
+        <li>
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-analytics="click_whatsapp"
+            aria-label={`${ui.whatsappShort}: ${business.phoneDisplay}`}
+          >
+            {ui.whatsappShort}
+          </a>
+        </li>
+        <li>
+          <a href={business.bookingUrl} target="_blank" rel="noopener noreferrer" data-analytics="click_booking">
+            {ui.bookShort}
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <p class="footer-copy">© {year} {business.shortName}</p>
+  </div>
+</footer>

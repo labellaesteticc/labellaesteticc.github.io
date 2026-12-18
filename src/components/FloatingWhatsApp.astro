@@ -1,0 +1,19 @@
+---
+import { ui } from "../data/ui";
+import { buildGeneralWhatsAppUrl } from "../lib/whatsapp";
+import WhatsAppIcon from "./icons/WhatsAppIcon.astro";
+
+const href = buildGeneralWhatsAppUrl();
+---
+
+<a
+  class="float-wa"
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={ui.whatsapp}
+  data-analytics="click_whatsapp"
+  data-floating-whatsapp
+>
+  <WhatsAppIcon size={28} />
+</a>

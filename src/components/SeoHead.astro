@@ -1,0 +1,75 @@
+---
+import type { ImageAsset } from "../data/types";
+
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  siteName: string;
+  locale: string;
+  regionCode?: string;
+  placeName?: string;
+  noindex?: boolean;
+  image?: ImageAsset | null;
+  jsonLd?: string | null;
+  themeColor: string;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  siteName,
+  locale,
+  regionCode,
+  placeName,
+  noindex = false,
+  image = null,
+  jsonLd = null,
+  themeColor,
+} = Astro.props;
+
+const imageUrl =
+  image && (image.src.startsWith("https://") || image.src.startsWith("/"))
+    ? new URL(image.src, canonical).href
+    : null;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
+<meta name="theme-color" content={themeColor} />
+<meta name="color-scheme" content="light" />
+<meta name="format-detection" content="telephone=no" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+{regionCode && <meta name="geo.region" content={regionCode} />}
+{placeName && <meta name="geo.placename" content={placeName} />}
+<meta property="og:type" content="website" />
+<meta property="og:locale" content={locale} />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+{
+  imageUrl && image && (
+    <>
+      <meta property="og:image" content={imageUrl} />
+      <meta property="og:image:alt" content={image.alt} />
+      <meta property="og:image:width" content={String(image.width)} />
+      <meta property="og:image:height" content={String(image.height)} />
+    </>
+  )
+}
+<meta name="twitter:card" content={imageUrl ? "summary_large_image" : "summary"} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{
+  imageUrl && image && (
+    <>
+      <meta name="twitter:image" content={imageUrl} />
+      <meta name="twitter:image:alt" content={image.alt} />
+    </>
+  )
+}
+{jsonLd && <script type="application/ld+json" is:inline set:html={jsonLd}></script>}

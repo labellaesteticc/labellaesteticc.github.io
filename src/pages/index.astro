@@ -1,0 +1,263 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import BookingButton from "../components/BookingButton.astro";
+import Gallery from "../components/Gallery.astro";
+import Hero from "../components/Hero.astro";
+import SectionTitle from "../components/SectionTitle.astro";
+import ServiceRail from "../components/ServiceRail.astro";
+import Testimonials from "../components/Testimonials.astro";
+import WhatsAppButton from "../components/WhatsAppButton.astro";
+import { business } from "../data/business";
+import { sectionIds } from "../data/sections";
+import { stock, type StockPhoto } from "../data/stock";
+import {
+  catalogCopy,
+  categories,
+  getRegularCategories,
+  getServicesByCategory,
+} from "../data/services";
+import { ui } from "../data/ui";
+import { buildWhatsAppUrl } from "../lib/whatsapp";
+
+const regular = getRegularCategories();
+const postOp = categories.find((category) => category.id === "pos-operatorio");
+const homeCareWhatsapp = buildWhatsAppUrl(business.phoneE164, business.homeCare.message);
+const showMap = business.location.mapEmbedUrl?.startsWith("https://") ?? false;
+const [lead, ...aboutRest] = business.profile.paragraphs;
+const aboutImage = business.profile.portrait ?? stock.wellness;
+
+const categoryImages: Record<string, StockPhoto> = {
+  "pos-operatorio": stock.body,
+  facial: stock.facial,
+  depilacao: stock.clinic,
+};
+
+const chips = [
+  ...categories.map((category) => ({
+    href: `#${category.id}`,
+    label: category.navLabel ?? category.title,
+    icon: category.id,
+  })),
+  ...(business.homeCare.enabled
+    ? [{ href: `#${sectionIds.homeCare}`, label: "Domicílio", icon: "domicilio" }]
+    : []),
+];
+
+const benefits = [
+  {
+    title: "Atendimento acolhedor",
+    icon: "heart",
+  },
+  {
+    title: "Clínica e domicílio",
+    icon: "home",
+  },
+  {
+    title: "Agendamento online",
+    icon: "calendar",
+  },
+];
+---
+
+<BaseLayout includeJsonLd>
+  <Hero />
+  <Gallery />
+
+  <section class="benefits" aria-label="Formas de atendimento">
+    <ul class="wrap benefit-list">
+      {
+        benefits.map((item) => (
+          <li>
+            <span class="benefit-icon" aria-hidden="true">
+              {item.icon === "heart" && (
+                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 20s-7-4.4-7-9.2A3.9 3.9 0 0 1 12 7.6 3.9 3.9 0 0 1 19 10.8C19 15.6 12 20 12 20z" /></svg>
+              )}
+              {item.icon === "home" && (
+                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 3.2 3 11h2v9h6v-5h2v5h6v-9h2L12 3.2z" /></svg>
+              )}
+              {item.icon === "calendar" && (
+                <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2zm11 8H6v8h12v-8z" /></svg>
+              )}
+            </span>
+            <span>{item.title}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <div class="services-lead">
+    <div class="wrap">
+      <p class="eyebrow">Atendimentos</p>
+      <h2 id="servicos-titulo">{catalogCopy.title}</h2>
+      <p class="section-intro">{catalogCopy.intro}</p>
+    </div>
+  </div>
+
+  <nav class="chip-bar" aria-label="Categorias">
+    <div class="wrap chip-row">
+      {
+        chips.map((chip) => (
+          <a class="chip" href={chip.href}>
+            <span class="chip-icon" aria-hidden="true">
+              {chip.icon === "pos-operatorio" && (
+                <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 21s-6.5-4.2-6.5-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 6.5 3.8C18.5 16.8 12 21 12 21z" /></svg>
+              )}
+              {chip.icon === "facial" && (
+                <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 3a7 7 0 0 0-4 12.7V19a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-3.3A7 7 0 0 0 12 3zm-1.2 8.2a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm2.4-1.2a1 1 0 1 1-2 0 1 1 0 0 1 2 0z" /></svg>
+              )}
+              {chip.icon === "depilacao" && (
+                <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M7 3h2l1 4h4l1-4h2l-1.2 5H18a3 3 0 0 1 3 3v2H3v-2a3 3 0 0 1 3-3h1.2L7 3zm-2 12h14v2a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4v-2z" /></svg>
+              )}
+              {chip.icon === "domicilio" && (
+                <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 3.2 3 11h2v9h6v-5h2v5h6v-9h2L12 3.2z" /></svg>
+              )}
+            </span>
+            {chip.label}
+          </a>
+        ))
+      }
+    </div>
+  </nav>
+
+  <div id={sectionIds.services}>
+    {
+      postOp && (
+        <section class="section care" id={postOp.id} aria-labelledby={`${postOp.id}-titulo`}>
+          <div class="wrap">
+            <div class="care-copy">
+              <p class="eyebrow">{postOp.navLabel ?? postOp.title}</p>
+              <h2 id={`${postOp.id}-titulo`}>Cuidado e acompanhamento em cada etapa da recuperação.</h2>
+              <p>
+                Na {business.shortName}, o pós-operatório é o foco do atendimento: acolhimento, com a duração e o valor de cada sessão informados antes de agendar.
+              </p>
+            </div>
+            <ServiceRail
+              category={postOp}
+              services={getServicesByCategory(postOp.id)}
+              image={categoryImages[postOp.id]}
+              labelledBy={`${postOp.id}-titulo`}
+            />
+          </div>
+        </section>
+      )
+    }
+
+    {
+      regular.length > 0 && (
+        <section class="section catalog" aria-labelledby="servicos-titulo">
+          <div class="wrap">
+            {
+              regular.map((category) => (
+                <div class="catalog-group" id={category.id}>
+                  <h3 id={`${category.id}-titulo`}>{category.title}</h3>
+                  {category.intro && <p class="section-intro">{category.intro}</p>}
+                  <ServiceRail
+                    category={category}
+                    services={getServicesByCategory(category.id)}
+                    image={categoryImages[category.id]}
+                    labelledBy={`${category.id}-titulo`}
+                  />
+                </div>
+              ))
+            }
+          </div>
+        </section>
+      )
+    }
+  </div>
+
+  <Testimonials />
+
+  <section class="section about" id={sectionIds.about} aria-labelledby="sobre-titulo">
+    <div class="wrap about-grid">
+      <figure class="about-visual">
+        <img
+          src={aboutImage.src}
+          alt={aboutImage.alt}
+          width={aboutImage.width}
+          height={aboutImage.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+      <div>
+        <SectionTitle id="sobre-titulo" title={ui.aboutTitle} />
+        {lead && <p class="pull">{lead}</p>}
+        <div class="prose">
+          {aboutRest.map((paragraph) => <p>{paragraph}</p>)}
+          {business.profile.formation && <p>{business.profile.formation}</p>}
+          {business.profile.registry && <p>{business.profile.registry}</p>}
+          {business.profile.experience && <p>{business.profile.experience}</p>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {
+    business.homeCare.enabled && (
+      <section class="home-band" id={sectionIds.homeCare} aria-labelledby="domicilio-titulo">
+        <div class="wrap home-band-inner">
+          <div>
+            <h2 id="domicilio-titulo">{business.homeCare.title}</h2>
+            <p>A {business.shortName} também realiza atendimentos em domicílio, mediante disponibilidade.</p>
+          </div>
+          <a class="button button-light" href={homeCareWhatsapp} target="_blank" rel="noopener noreferrer" data-analytics="click_whatsapp">
+            Consultar pelo WhatsApp
+          </a>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section location" id={sectionIds.location} aria-labelledby="localizacao-titulo">
+    <div class="wrap location-grid">
+      <div>
+        <SectionTitle id="localizacao-titulo" title={ui.locationTitle} />
+        <p class="location-name">{business.location.display}</p>
+        {business.location.streetAddress && <p>{business.location.streetAddress}</p>}
+        {
+          showMap && business.location.mapEmbedUrl && (
+            <iframe
+              class="map"
+              src={business.location.mapEmbedUrl}
+              title={`Mapa: ${business.location.display}`}
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            />
+          )
+        }
+      </div>
+      <div class="hours-block">
+        <h3>{ui.hoursTitle}</h3>
+        {
+          business.hours.specification && business.hours.specification.length > 0 && (
+            <ul class="hours-list">
+              {business.hours.specification.map((slot) => (
+                <li>
+                  <span>{slot.label}</span>
+                  <span>
+                    {slot.opens}–{slot.closes}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        <p>{business.hours.note}</p>
+        <BookingButton href={business.bookingUrl} label={ui.book} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section cta-band" id={sectionIds.contact} aria-labelledby="contato-titulo">
+    <div class="wrap cta-inner">
+      <h2 id="contato-titulo">{business.closing.title}</h2>
+      <p>{business.closing.text}</p>
+      <div class="actions">
+        <BookingButton href={business.bookingUrl} label={ui.book} />
+        <WhatsAppButton href={buildWhatsAppUrl(business.phoneE164, business.messages.general)} label={ui.whatsapp} />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

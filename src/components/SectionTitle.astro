@@ -1,0 +1,17 @@
+---
+interface Props {
+  id?: string;
+  title: string;
+  eyebrow?: string;
+  intro?: string;
+  level?: 2 | 3;
+}
+
+const { id, title, eyebrow, intro, level = 2 } = Astro.props;
+---
+
+<div class:list={["section-heading", level === 3 && "section-heading-sm"]}>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  {level === 3 ? <h3 id={id}>{title}</h3> : <h2 id={id}>{title}</h2>}
+  {intro && <p class="section-intro">{intro}</p>}
+</div>

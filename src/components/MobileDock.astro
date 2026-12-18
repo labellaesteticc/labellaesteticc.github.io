@@ -1,0 +1,24 @@
+---
+import { business } from "../data/business";
+import { ui } from "../data/ui";
+import { buildGeneralWhatsAppUrl } from "../lib/whatsapp";
+import WhatsAppIcon from "./icons/WhatsAppIcon.astro";
+
+const whatsappUrl = buildGeneralWhatsAppUrl();
+---
+
+<nav class="mobile-dock" aria-label="Ações rápidas">
+  <a href={business.bookingUrl} target="_blank" rel="noopener noreferrer" data-analytics="click_booking">
+    {ui.bookShort}
+  </a>
+  <a
+    href={whatsappUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-analytics="click_whatsapp"
+    aria-label={ui.whatsapp}
+  >
+    <WhatsAppIcon size={16} />
+    <span>WhatsApp</span>
+  </a>
+</nav>

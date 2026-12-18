@@ -1,0 +1,20 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { business } from "../data/business";
+---
+
+<BaseLayout
+  title={`Página não encontrada | ${business.shortName}`}
+  description={`A página solicitada não existe no site da ${business.shortName}.`}
+  noindex
+>
+  <section class="section">
+    <div class="wrap prose">
+      <h1>Página não encontrada</h1>
+      <p>Esse endereço não faz parte do site da {business.shortName}.</p>
+      <p>
+        <a class="button button-primary" href={import.meta.env.BASE_URL}>Voltar ao início</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

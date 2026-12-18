@@ -1,0 +1,23 @@
+---
+import { testimonials } from "../data/testimonials";
+---
+
+{
+  testimonials.length > 0 && (
+    <section class="section quotes" id="depoimentos" aria-labelledby="depoimentos-titulo">
+      <div class="wrap">
+        <h2 id="depoimentos-titulo">Quem foi atendida pela La Bella</h2>
+        <div class="rail-track quotes-track" tabindex="0">
+          {testimonials.map((item) => (
+            <figure>
+              <blockquote>
+                <p>{item.quote}</p>
+              </blockquote>
+              <figcaption>{item.name}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

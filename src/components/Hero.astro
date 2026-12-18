@@ -1,0 +1,64 @@
+---
+import { business } from "../data/business";
+import { sectionIds } from "../data/sections";
+import { stock } from "../data/stock";
+import { ui } from "../data/ui";
+import { buildGeneralWhatsAppUrl } from "../lib/whatsapp";
+import WhatsAppButton from "./WhatsAppButton.astro";
+
+const portrait = business.hero.portrait;
+const mainPhoto =
+  portrait && (portrait.src.startsWith("/") || portrait.src.startsWith("https://"))
+    ? portrait
+    : stock.hero;
+const whatsappUrl = buildGeneralWhatsAppUrl();
+const checks = ["Pós-operatório em destaque", "Clínica e domicílio", "Agendamento online"];
+const mosaic = [
+  { photo: mainPhoto.src === stock.hero.src ? stock.body : mainPhoto, className: "mosaic-main", eager: true },
+  { photo: stock.clinic, className: "", eager: true },
+  { photo: stock.wellness, className: "", eager: true },
+];
+---
+
+<section class="hero" id="inicio" aria-labelledby="titulo-principal">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="pill">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z" /></svg>
+        {business.location.shortDisplay}
+      </p>
+      <h1 id="titulo-principal">
+        <span class="sr-only">{business.shortName}. </span>
+        Cuidado estético e pós-operatório com acolhimento
+      </h1>
+      <ul class="checks">
+        {checks.map((item) => <li>{item}</li>)}
+      </ul>
+      <div class="actions">
+        <a class="button button-light" href={`#${sectionIds.services}`}>
+          Ver serviços e agendar
+          <span aria-hidden="true">→</span>
+        </a>
+        <WhatsAppButton href={whatsappUrl} label={ui.whatsapp} variant="link" className="hero-wa" />
+      </div>
+    </div>
+
+    <div class="hero-mosaic">
+      {
+        mosaic.map(({ photo, className, eager }) => (
+          <figure class={className}>
+            <img
+              src={photo.src}
+              alt={photo.alt}
+              width={photo.width}
+              height={photo.height}
+              fetchpriority={eager && className === "mosaic-main" ? "high" : undefined}
+              loading={eager ? "eager" : "lazy"}
+              decoding="async"
+            />
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>
